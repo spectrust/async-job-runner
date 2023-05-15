@@ -72,9 +72,7 @@ impl<'a, Context> JobRunner<'a, Context> {
             let ctx = self.ctx.clone();
             tokio::spawn(
                 async move {
-                    // Acquire and release the read lock just before running the
-                    // job, so that we can hold the lock for as little time as
-                    // possible.
+                    info!(name = job.name(), "lib_scheduling: running job");
                     job.run(ctx).in_current_span().await
                 }
                 // ensure any exterior spans applied to the run don't get lost
