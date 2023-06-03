@@ -203,7 +203,7 @@ impl SchedulingConfig {
 impl Default for SchedulingConfig {
     fn default() -> Self {
         // Use Interval scheduling as a default, since the offset will prevent
-        // multiple jos with default scheduling from running at the same time.
+        // multiple jobs with default scheduling from running at the same time.
         // However, most jobs should probably define their own scheduling.
         Self::Interval(IntervalConfig::default())
     }
