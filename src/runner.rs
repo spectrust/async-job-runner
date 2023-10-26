@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use futures::{future::BoxFuture, FutureExt};
-use lib_domain::logging::LogError;
+use lib_log::LogError;
 use tracing::{error_span, info, Instrument, Level};
 
 use crate::{
