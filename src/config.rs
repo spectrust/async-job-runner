@@ -236,7 +236,7 @@ pub struct IntervalConfig {
 impl IntervalConfig {
     const INTERVAL_ENV_VAR_SUFFIX: &'static str = "INTERVAL";
     const MAX_OFFSET_FACTOR_ENV_VAR_SUFFIX: &'static str = "MAX_OFFSET_FACTOR";
-    const MISSED_INTERVAL_BEHVAVIOR_ENV_VAR_SUFFIX: &'static str = "MISSED_INTERVAL_BEHAVIOR";
+    const MISSED_INTERVAL_BEHAVIOR_ENV_VAR_SUFFIX: &'static str = "MISSED_INTERVAL_BEHAVIOR";
 
     /// Attempts to construct an interval config from the environment.
     ///
@@ -268,7 +268,7 @@ impl IntervalConfig {
         let interval = interval?;
 
         let missed_interval_behavior = std::env::var(T::env_var_name(
-            Self::MISSED_INTERVAL_BEHVAVIOR_ENV_VAR_SUFFIX,
+            Self::MISSED_INTERVAL_BEHAVIOR_ENV_VAR_SUFFIX,
         ))
         .ok()
         .map(|val| match val.to_lowercase().as_str() {
@@ -277,7 +277,7 @@ impl IntervalConfig {
             "skip" => Ok(tokio::time::MissedTickBehavior::Skip),
             _ => Err(ConfigError::ParseEnv(
                 name.to_owned(),
-                T::env_var_name(Self::MISSED_INTERVAL_BEHVAVIOR_ENV_VAR_SUFFIX),
+                T::env_var_name(Self::MISSED_INTERVAL_BEHAVIOR_ENV_VAR_SUFFIX),
                 "must be one of 'burst', 'delay', or 'skip'".to_owned(),
             )),
         })
