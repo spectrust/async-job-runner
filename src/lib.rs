@@ -17,6 +17,6 @@ mod job;
 mod runner;
 mod scheduler;
 
-pub use config::{ConfigError, IntervalConfig, SchedulingConfig, StandardConfig};
+pub use config::{ConfigError, ErrorHandling, IntervalConfig, SchedulingConfig, StandardConfig};
 pub use job::{Job, JobSpec, ToSpec, ToWrappedJob};
 pub use runner::JobRunner;
