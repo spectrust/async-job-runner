@@ -76,6 +76,10 @@ impl StandardConfig {
         let default_enabled = T::default_enabled();
 
         let enabled = std::env::var(T::env_var_name(Self::ENABLE_ENV_VAR_SUFFIX))
+            .ok()
+            // If the env var is the empty string, use our default instead of
+            // trying to parse
+            .filter(|v| !v.is_empty())
             // Convert value to lowercase so we handle stuff like TRUE
             .map(|val| val.trim().to_ascii_lowercase())
             // Allow either `true` or `1` to signify enabled
@@ -112,8 +116,9 @@ impl StandardConfig {
         Ok(Self {
             schedule,
             error_handling: std::env::var(T::env_var_name(Self::ERROR_HANDLING_ENV_VAR_SUFFIX))
-                // if this is absent, that's fine, we'll use a default
+                // if this is absent or empty, that's fine, we'll use a default
                 .ok()
+                .filter(|v| !v.is_empty())
                 .map(|val| {
                     ErrorHandling::try_from(val.to_ascii_lowercase().as_ref()).map_err(|e| {
                         ConfigError::ParseEnvStr(
@@ -248,10 +253,13 @@ impl IntervalConfig {
         let name = T::name();
 
         let interval_var = T::env_var_name(Self::INTERVAL_ENV_VAR_SUFFIX);
-        let interval = std::env::var(&interval_var).ok().map(|val| {
-            val.parse::<u64>()
-                .map_err(|e| ConfigError::ParseEnvInt(name.to_owned(), interval_var, e))
-        })?;
+        let interval = std::env::var(&interval_var)
+            .ok()
+            .filter(|v| !v.is_empty())
+            .map(|val| {
+                val.parse::<u64>()
+                    .map_err(|e| ConfigError::ParseEnvInt(name.to_owned(), interval_var, e))
+            })?;
 
         Some(Self::try_from_env_inner::<T>(
             name,
@@ -339,10 +347,13 @@ impl CronConfig {
         let name = T::name();
 
         let cron_var = T::env_var_name(Self::CRON_ENV_VAR_SUFFIX);
-        let schedule = std::env::var(&cron_var).ok().map(|var| {
-            var.parse()
-                .map_err(|e| ConfigError::CronEnvVar(name.to_owned(), cron_var.clone(), e))
-        })?;
+        let schedule = std::env::var(&cron_var)
+            .ok()
+            .filter(|v| !v.is_empty())
+            .map(|var| {
+                var.parse()
+                    .map_err(|e| ConfigError::CronEnvVar(name.to_owned(), cron_var.clone(), e))
+            })?;
 
         Some(Self::try_from_env_inner::<T>(schedule))
     }
