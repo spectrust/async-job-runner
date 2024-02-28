@@ -125,8 +125,8 @@ pub trait Job {
     /// Whether the job should be enabled by default.
     ///
     /// Most jobs need to be explicitly enabled by setting the
-    /// `JOB_<JOB_NAME>_ENABLED` environment variables to `true` or `1`. Jobs
-    /// that are default disabled, on the other hand, are enabled _unlesss_
+    /// `JOB_<JOB_NAME>_ENABLED` environment variables to `true` or `1`.
+    /// Jobs that are default enabled, on the other hand, are enabled _unless_
     /// the `JOB_<JOB_NAME>_ENABLED` environment variable is set to `false` or
     /// `0`.
     fn default_enabled() -> bool {
