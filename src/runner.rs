@@ -17,11 +17,11 @@ use crate::{
 /// Provides a method to construct the runner from the environment, with jobs
 /// pulled from the `JOB_SPECS` const, along with a method to start running
 /// all specified jobs in the background.
-pub struct JobRunner<'a, Context> {
+pub struct JobRunner<'a, Context, Meta> {
     ctx: &'a Arc<Context>,
-    jobs: Vec<BoxedWrappedJob<Context>>,
+    jobs: Vec<BoxedWrappedJob<Context, Meta>>,
 }
-impl<'a, Context> JobRunner<'a, Context> {
+impl<'a, Context, Meta: 'static> JobRunner<'a, Context, Meta> {
     /// Constructs a runner from the environment.
     ///
     /// Grabs individual job configs from the env for any job defined in the
@@ -31,18 +31,18 @@ impl<'a, Context> JobRunner<'a, Context> {
     pub fn for_jobs<
         'b,
         E,
-        V: AsRef<dyn ToWrappedJob<Context, E>> + 'b,
+        V: AsRef<dyn ToWrappedJob<Context, Meta, E>> + 'b,
         I: IntoIterator<Item = V>,
     >(
         job_specs: I,
         ctx: &'a Arc<Context>,
-    ) -> Result<JobRunner<'a, Context>, E> {
+    ) -> Result<JobRunner<'a, Context, Meta>, E> {
         let runner = Self {
             ctx,
             jobs: job_specs
                 .into_iter()
                 .filter_map(|spec| spec.as_ref().try_as_job())
-                .collect::<Result<Vec<Box<dyn WrappedJob<Context>>>, E>>()?,
+                .collect::<Result<Vec<Box<dyn WrappedJob<Context, Meta>>>, E>>()?,
         };
 
         info!(
@@ -127,9 +127,12 @@ where
     /// Constructs the job config from the environment and returns it as a
     /// boxed `RunJob` trait object so that it can be a part of a dynamic vec
     /// of jobs.
-    pub(crate) fn try_from_env_boxed() -> Option<Result<BoxedWrappedJob<T::Context>, T::Error>> {
-        Self::try_from_env()
-            .map(|res| res.map(|job| -> Box<dyn WrappedJob<T::Context>> { Box::new(job) }))
+    #[allow(clippy::type_complexity)]
+    pub(crate) fn try_from_env_boxed(
+    ) -> Option<Result<BoxedWrappedJob<T::Context, T::Metadata>, T::Error>> {
+        Self::try_from_env().map(|res| {
+            res.map(|job| -> Box<dyn WrappedJob<T::Context, T::Metadata>> { Box::new(job) })
+        })
     }
 
     /// Runs the job.
@@ -185,7 +188,7 @@ where
         )
     }
 }
-impl<T> WrappedJob<T::Context> for RunnerJob<T>
+impl<T> WrappedJob<T::Context, T::Metadata> for RunnerJob<T>
 where
     T: Job + Send + Sync,
     T: std::fmt::Debug,
@@ -203,5 +206,9 @@ where
 
     fn conf(&self) -> &StandardConfig {
         &self.conf
+    }
+
+    fn meta() -> &'static T::Metadata {
+        T::meta()
     }
 }

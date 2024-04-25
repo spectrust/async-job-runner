@@ -10,20 +10,22 @@ use crate::{
 };
 
 /// Simple type alias to avoid excessive type complexity in signatures.
-pub(crate) type BoxedWrappedJob<Context> = Box<dyn WrappedJob<Context>>;
+pub(crate) type BoxedWrappedJob<Context, Meta> = Box<dyn WrappedJob<Context, Meta>>;
 
 /// A trait that indicates a type can be converted to a RunJob implementer.
-pub trait ToWrappedJob<Context, Error> {
+pub trait ToWrappedJob<Context, Meta, Error> {
     /// Returns the object as a wrapped job.
     ///
     /// Returns None if the job is not enabled, otherwise the result of
     /// loading the job's configuration from the environment and instantiating
     /// the job wrapper.
-    fn try_as_job(&self) -> Option<Result<BoxedWrappedJob<Context>, Error>>;
+    fn try_as_job(&self) -> Option<Result<BoxedWrappedJob<Context, Meta>, Error>>;
+
+    fn meta(&self) -> &'static Meta;
 }
 
 /// A wrapper doing that does the basic job loop and handles scheduling.
-pub trait WrappedJob<Context>: Send + Sync {
+pub trait WrappedJob<Context, Meta>: Send + Sync {
     /// Runs the job according to its schedule.
     fn run(&mut self, ctx: Arc<Context>) -> BoxFuture<()>;
 
@@ -32,6 +34,11 @@ pub trait WrappedJob<Context>: Send + Sync {
 
     /// Returns the job's configuration
     fn conf(&self) -> &StandardConfig;
+
+    /// Returns the job's metadata
+    fn meta() -> &'static Meta
+    where
+        Self: Sized;
 }
 
 /// A zero-sized generic type whose const instantiation provides a handle for
@@ -53,20 +60,24 @@ impl<T> JobSpec<T> {
         }
     }
 }
-impl<T> ToWrappedJob<T::Context, T::Error> for JobSpec<T>
+impl<T> ToWrappedJob<T::Context, T::Metadata, T::Error> for JobSpec<T>
 where
     T: Job + Send + Sync,
     T: std::fmt::Debug + Default,
     T: 'static,
 {
     /// Converts the spec to a JobWrapper and returns as a trait object.
-    fn try_as_job(&self) -> Option<Result<BoxedWrappedJob<T::Context>, T::Error>> {
+    fn try_as_job(&self) -> Option<Result<BoxedWrappedJob<T::Context, T::Metadata>, T::Error>> {
         RunnerJob::<T>::try_from_env_boxed()
+    }
+
+    fn meta(&self) -> &'static T::Metadata {
+        T::meta()
     }
 }
 
 pub trait ToSpec<T: Job> {
-    fn spec() -> Box<dyn ToWrappedJob<T::Context, T::Error>>;
+    fn spec() -> Box<dyn ToWrappedJob<T::Context, T::Metadata, T::Error>>;
 }
 impl<T> ToSpec<T> for T
 where
@@ -74,7 +85,7 @@ where
     T: std::fmt::Debug + Default,
     T: 'static,
 {
-    fn spec() -> Box<dyn ToWrappedJob<T::Context, T::Error>> {
+    fn spec() -> Box<dyn ToWrappedJob<T::Context, T::Metadata, T::Error>> {
         Box::new(JobSpec::<T>::new())
     }
 }
@@ -82,6 +93,7 @@ where
 /// A trait that must be implemented by any background jobs.
 pub trait Job {
     type Context: Send + Sync;
+    type Metadata: Send + Sync;
     type Error: From<ConfigError> + std::fmt::Display;
 
     /// A name for the job, used to determine environment variables for job configuration
@@ -89,6 +101,8 @@ pub trait Job {
     ///
     /// The job name should be ASCII-only.
     fn name() -> &'static str;
+
+    fn meta() -> &'static Self::Metadata;
 
     /// A method to construct the job from the environment, which should include
     /// loading any job configuration from environment variables.
