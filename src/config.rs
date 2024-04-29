@@ -166,7 +166,7 @@ impl SchedulingConfig {
     /// Attempts to parse a scheduling config from the environment.
     ///
     /// Looks for both CRON and INTERVAL configs. If neither are found, the
-    /// defualt config for the job will be used. If both are found, CRON will
+    /// default config for the job will be used. If both are found, CRON will
     /// be preferred.
     pub(crate) fn try_from_env<T: Job>() -> Result<Self, T::Error> {
         let default_config = T::default_config();
