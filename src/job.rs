@@ -52,6 +52,11 @@ pub trait WrappedJob<Context, Meta>: Send + Sync {
 pub struct JobSpec<T> {
     _phantom: PhantomData<T>,
 }
+impl<T> Default for JobSpec<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 impl<T> JobSpec<T> {
     /// Constructs an instance of our zero-sized type.
     pub const fn new() -> Self {
