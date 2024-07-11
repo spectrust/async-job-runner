@@ -194,10 +194,8 @@ mod test {
         }
     }
 
-    // gotta be in tokio test b/c interval can't be constructed w/out a tokio
-    // runtime runnin
-    #[tokio::test]
-    async fn from_cron_config() {
+    #[test]
+    fn from_cron_config() {
         let conf = SchedulingConfig::cron("* 5 * * * *").expect("valid cron");
 
         let scheduler = Scheduler::from_config(&conf);
@@ -209,6 +207,16 @@ mod test {
             assert_eq!(sched, "* 5 * * * *".parse().expect("valid cron"));
         } else {
             panic!("expected cron scheduler")
+        }
+    }
+
+    // Just a place to throw crons to make sure they parse
+    #[test]
+    fn crons() {
+        let cases = ["0 0 5 1-7 * Thu *"];
+        for cron_str in cases {
+            dbg!(cron_str);
+            SchedulingConfig::cron(cron_str).expect("valid cron");
         }
     }
 }
