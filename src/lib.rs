@@ -8,7 +8,8 @@
 #![deny(clippy::float_cmp_const)]
 #![deny(clippy::float_equality_without_abs)]
 #![deny(clippy::lossy_float_literal)]
-#![deny(clippy::todo)]
+#![cfg_attr(not(debug_assertions), deny(clippy::todo))]
+#![cfg_attr(debug_assertions, warn(clippy::todo))]
 #![warn(clippy::uninlined_format_args)]
 // ::END CLIPPY LINTS::
 
