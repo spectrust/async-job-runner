@@ -22,9 +22,13 @@
 // because it can be quite expensive in DD. All production output should
 // go through a logging macro, except potentially in cases where we
 // know it's not in a loop, e.g. service startup
-#![deny(clippy::dbg_macro)]
-#![deny(clippy::print_stdout)]
-#![deny(clippy::print_stderr)]
+// Allow in debug builds, with a warning, but not in release builds
+#![cfg_attr(not(debug_assertions), deny(clippy::dbg_macro))]
+#![cfg_attr(not(debug_assertions), deny(clippy::print_stdout))]
+#![cfg_attr(not(debug_assertions), deny(clippy::print_stderr))]
+#![cfg_attr(debug_assertions, warn(clippy::dbg_macro))]
+#![cfg_attr(debug_assertions, warn(clippy::print_stdout))]
+#![cfg_attr(debug_assertions, warn(clippy::print_stderr))]
 // Deny todo!() in release builds
 #![cfg_attr(not(debug_assertions), deny(clippy::todo))]
 // But allow (with a warning so you remember it's there) in debug builds
