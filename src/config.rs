@@ -95,9 +95,8 @@ impl StandardConfig {
 
         enabled
             .then(|| {
-                Self::try_from_env_enabled::<T>().map(|conf| {
+                Self::try_from_env_enabled::<T>().inspect(|_| {
                     info!("lib_scheduler: {} is enabled", T::name());
-                    conf
                 })
             })
             .or_else(|| {
