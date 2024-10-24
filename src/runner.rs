@@ -127,7 +127,7 @@ where
     /// Constructs the job config from the environment and returns it as a
     /// boxed `RunJob` trait object so that it can be a part of a dynamic vec
     /// of jobs.
-    #[allow(clippy::type_complexity)]
+    #[expect(clippy::type_complexity)]
     pub(crate) fn try_from_env_boxed(
     ) -> Option<Result<BoxedWrappedJob<T::Context, T::Metadata>, T::Error>> {
         Self::try_from_env().map(|res| {
