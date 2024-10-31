@@ -142,14 +142,13 @@ where
     /// given the job's configuration. Otherwise, just waits for the next tick
     /// and then calls the runner again.
     async fn run(&mut self, ctx: Arc<T::Context>) {
-        let _span = self.span.enter();
         let mut scheduler = self.conf.schedule.to_scheduler();
 
         loop {
             // Wait until the job's next scheduled execution time.
-            scheduler.wait().instrument(self.span.clone()).await;
+            scheduler.wait().await;
             // Run the job, handling errors according to its config
-            match self.job.execute(&ctx).instrument(self.span.clone()).await {
+            match self.job.execute(&ctx).await {
                 // If the job succeeded, move on to the next iteration,
                 // which will wait for the next tick and then execute
                 // the job again
@@ -196,7 +195,8 @@ where
 {
     /// Returns a boxed future that will run the job when polled.
     fn run(&mut self, ctx: Arc<T::Context>) -> BoxFuture<()> {
-        async move { Self::run(self, ctx).await }.boxed()
+        let span = self.span.clone();
+        async move { Self::run(self, ctx).instrument(span).await }.boxed()
     }
 
     /// Returns the name of the wrapped job.
