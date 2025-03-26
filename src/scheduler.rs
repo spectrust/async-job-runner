@@ -19,7 +19,7 @@ impl Scheduler {
 
     pub(crate) async fn wait(&mut self) {
         match &mut self.implementer {
-            ScheduleImplementer::Interval(ref mut implementer) => implementer.wait().await,
+            ScheduleImplementer::Interval(implementer) => implementer.wait().await,
             ScheduleImplementer::Cron(implementer) => implementer.wait().await,
         }
     }
@@ -132,7 +132,7 @@ impl IntervalImplementer {
             // the interval period
             interval as f64
                 // times something between [0, 1)
-                * rand::thread_rng().gen::<f64>()
+                * rand::thread_rng().r#gen::<f64>()
                 // times max offset factor
                 * offset_factor as f64
         )

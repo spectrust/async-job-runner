@@ -120,7 +120,7 @@ pub trait Job {
     /// The execute method should run a single invocation of the job. Looping
     /// and scheduling is all taken care of by the job runner.
     fn execute<'a>(&'a self, ctx: &'a Arc<Self::Context>)
-        -> BoxFuture<'a, Result<(), Self::Error>>;
+    -> BoxFuture<'a, Result<(), Self::Error>>;
 
     /// Method to construct an environment variable name for the job, given
     /// the job name.

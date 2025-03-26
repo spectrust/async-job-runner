@@ -4,7 +4,7 @@ use strum_macros::{AsRefStr, EnumString, IntoStaticStr};
 use tokio::time::MissedTickBehavior;
 use tracing::info;
 
-use crate::{scheduler::Scheduler, Job};
+use crate::{Job, scheduler::Scheduler};
 
 /// An enumeration of errors that can occur during instantiation of a job config.
 #[derive(thiserror::Error, Debug)]

@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use futures::{future::BoxFuture, FutureExt};
+use futures::{FutureExt, future::BoxFuture};
 use lib_log::LogError;
-use tracing::{error_span, info, Instrument, Level};
+use tracing::{Instrument, Level, error_span, info};
 
 use crate::{
+    StandardConfig,
     config::ErrorHandling,
     job::{BoxedWrappedJob, Job, ToWrappedJob, WrappedJob},
-    StandardConfig,
 };
 
 /// The job runner itself.
@@ -128,8 +128,8 @@ where
     /// boxed `RunJob` trait object so that it can be a part of a dynamic vec
     /// of jobs.
     #[expect(clippy::type_complexity)]
-    pub(crate) fn try_from_env_boxed(
-    ) -> Option<Result<BoxedWrappedJob<T::Context, T::Metadata>, T::Error>> {
+    pub(crate) fn try_from_env_boxed()
+    -> Option<Result<BoxedWrappedJob<T::Context, T::Metadata>, T::Error>> {
         Self::try_from_env().map(|res| {
             res.map(|job| -> Box<dyn WrappedJob<T::Context, T::Metadata>> { Box::new(job) })
         })
