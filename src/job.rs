@@ -1,6 +1,6 @@
 //! Common Job definition, and traits that Jobs must implement.
 
-use std::{marker::PhantomData, sync::Arc};
+use std::{marker::PhantomData, str::FromStr, sync::Arc};
 
 use futures::future::BoxFuture;
 
@@ -139,6 +139,25 @@ pub trait Job {
             Self::name().to_ascii_uppercase(),
             key.to_ascii_uppercase()
         )
+    }
+
+    /// Construct an env var from the key for the job (see `Job::env_var_name`),
+    /// and then parse a value of the desired type from the environment.
+    ///
+    /// The return value will be an Err if the env var is present and its value
+    /// cannot not be parsed. Otherwise, it will be an Ok containing an
+    /// Option. The Option will be None if the env var is not present or if its
+    /// value is the empty string, otherwise it will be Some with the parsed
+    /// value.
+    fn parse_env_var<T>(key: &str) -> std::result::Result<Option<T>, <T as FromStr>::Err>
+    where
+        T: FromStr,
+    {
+        std::env::var(Self::env_var_name(key))
+            .ok()
+            .filter(|v| !v.is_empty())
+            .map(|var| var.parse())
+            .transpose()
     }
 
     /// Whether the job should be enabled by default.
