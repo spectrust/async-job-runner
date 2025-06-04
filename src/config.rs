@@ -131,6 +131,11 @@ impl StandardConfig {
                 .unwrap_or(default_config.error_handling),
         })
     }
+
+    pub fn with_scheduling_config(mut self, schedule: SchedulingConfig) -> Self {
+        self.schedule = schedule;
+        self
+    }
 }
 impl Default for StandardConfig {
     /// Defines default job config.
@@ -310,6 +315,11 @@ impl IntervalConfig {
             .transpose()?
             .unwrap_or(default_config.max_offset_factor),
         })
+    }
+
+    pub fn with_interval_secs(mut self, interval: u64) -> Self {
+        self.interval = interval;
+        self
     }
 }
 impl Default for IntervalConfig {
