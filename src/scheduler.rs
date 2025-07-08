@@ -38,7 +38,7 @@ impl Scheduler {
                 )))
             }
             SchedulingConfig::Cron(conf) => Self::new(ScheduleImplementer::Cron(CronImplementer(
-                conf.schedule.clone(),
+                conf.schedule.clone().into(),
             ))),
         }
     }
@@ -51,7 +51,9 @@ enum ScheduleImplementer {
 }
 
 #[derive(Debug)]
-struct CronImplementer(cron::Schedule);
+// Box it to make the ScheduleImplementer enum variants closer in size. Box here
+// rather than in the enum b/c it is more convenient for unpacking.
+struct CronImplementer(Box<cron::Schedule>);
 impl CronImplementer {
     pub async fn wait(&self) {
         debug!(
@@ -204,7 +206,7 @@ mod test {
             implementer: ScheduleImplementer::Cron(CronImplementer(sched)),
         } = scheduler
         {
-            assert_eq!(sched, "* 5 * * * *".parse().expect("valid cron"));
+            assert_eq!(*sched, "* 5 * * * *".parse().expect("valid cron"));
         } else {
             panic!("expected cron scheduler")
         }

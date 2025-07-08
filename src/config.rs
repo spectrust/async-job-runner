@@ -151,7 +151,7 @@ impl Default for StandardConfig {
 #[derive(Clone, Debug)]
 pub enum SchedulingConfig {
     Interval(IntervalConfig),
-    Cron(CronConfig),
+    Cron(Box<CronConfig>),
 }
 impl SchedulingConfig {
     /// Constructs a cron scheduling config from a cron schedule.
@@ -160,7 +160,7 @@ impl SchedulingConfig {
             schedule: schedule.parse().map_err(ConfigError::CronSpec)?,
         };
 
-        Ok(Self::Cron(schedule))
+        Ok(Self::Cron(schedule.into()))
     }
 
     pub fn interval(conf: IntervalConfig) -> Self {
@@ -184,7 +184,7 @@ impl SchedulingConfig {
         if let Some(conf) = CronConfig::try_from_env::<T>() {
             // Cron config was specified in env var. Error if anything about
             // it was unparseable.
-            Ok(Self::Cron(conf?))
+            Ok(Self::Cron(conf?.into()))
         } else {
             // uninitialized b/c we might not need it, but defined here to scope ownership
             let new_default_conf: IntervalConfig;
