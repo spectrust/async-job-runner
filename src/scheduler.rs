@@ -134,7 +134,7 @@ impl IntervalImplementer {
             // the interval period
             interval as f64
                 // times something between [0, 1)
-                * rand::thread_rng().r#gen::<f64>()
+                * rand::rng().random::<f64>()
                 // times max offset factor
                 * offset_factor as f64
         )
