@@ -3,6 +3,7 @@
 use std::{marker::PhantomData, str::FromStr, sync::Arc};
 
 use futures::future::BoxFuture;
+use lib_metrics::PersistentMetricTimer;
 
 use crate::{
     config::{ConfigError, StandardConfig},
@@ -27,7 +28,7 @@ pub trait ToWrappedJob<Context, Meta, Error> {
 /// A wrapper doing that does the basic job loop and handles scheduling.
 pub trait WrappedJob<Context, Meta>: Send + Sync {
     /// Runs the job according to its schedule.
-    fn run(&mut self, ctx: Arc<Context>) -> BoxFuture<()>;
+    fn run(&mut self, ctx: Arc<Context>, timer: PersistentMetricTimer) -> BoxFuture<()>;
 
     /// Returns the name of the job.
     fn name(&self) -> &'static str;

@@ -4,6 +4,7 @@ use std::sync::Arc;
 
 use futures::{FutureExt, future::BoxFuture};
 use lib_log::LogError;
+use lib_metrics::{KeyValue, PersistentMetricTimer, TimerGeneratingMetric};
 use tracing::{Instrument, Level, error_span, info};
 
 use crate::{
@@ -20,6 +21,7 @@ use crate::{
 pub struct JobRunner<'a, Context, Meta> {
     ctx: &'a Arc<Context>,
     jobs: Vec<BoxedWrappedJob<Context, Meta>>,
+    timer: PersistentMetricTimer,
 }
 impl<'a, Context, Meta: 'static> JobRunner<'a, Context, Meta> {
     /// Constructs a runner from the environment.
@@ -36,9 +38,11 @@ impl<'a, Context, Meta: 'static> JobRunner<'a, Context, Meta> {
     >(
         job_specs: I,
         ctx: &'a Arc<Context>,
+        timer: PersistentMetricTimer,
     ) -> Result<JobRunner<'a, Context, Meta>, E> {
         let runner = Self {
             ctx,
+            timer,
             jobs: job_specs
                 .into_iter()
                 .filter_map(|spec| spec.as_ref().try_as_job())
@@ -70,10 +74,12 @@ impl<'a, Context, Meta: 'static> JobRunner<'a, Context, Meta> {
 
             // Clone the Arc around the RwLock so that we can move it into the future.
             let ctx = self.ctx.clone();
+            // Clone the timing metric to pass in to the job context.
+            let timer = self.timer.clone();
             tokio::spawn(
                 async move {
-                    info!(name = job.name(), "lib_scheduling: running job");
-                    job.run(ctx).in_current_span().await
+                    info!(name = job.name(), "lib_scheduling: running job loop");
+                    job.run(ctx, timer).in_current_span().await
                 }
                 // ensure any exterior spans applied to the run don't get lost
                 // when we spawn a new task
@@ -141,14 +147,18 @@ where
     /// job's runner function. If the job errors, handles errors appropriately
     /// given the job's configuration. Otherwise, just waits for the next tick
     /// and then calls the runner again.
-    async fn run(&mut self, ctx: Arc<T::Context>) {
+    async fn run(&mut self, ctx: Arc<T::Context>, timer: PersistentMetricTimer) {
         let mut scheduler = self.conf.schedule.to_scheduler();
 
         loop {
             // Wait until the job's next scheduled execution time.
             scheduler.wait().await;
+
+            // Start the job timer.
+            let t = timer.timer_owned_attributes(vec![KeyValue::new("job", T::name())]);
+
             // Run the job, handling errors according to its config
-            match self.job.execute(&ctx).await {
+            match self.job.execute(&ctx).inspect(move |_| t.record()).await {
                 // If the job succeeded, move on to the next iteration,
                 // which will wait for the next tick and then execute
                 // the job again
@@ -194,9 +204,9 @@ where
     T: 'static,
 {
     /// Returns a boxed future that will run the job when polled.
-    fn run(&mut self, ctx: Arc<T::Context>) -> BoxFuture<()> {
+    fn run(&mut self, ctx: Arc<T::Context>, timer: PersistentMetricTimer) -> BoxFuture<()> {
         let span = self.span.clone();
-        async move { Self::run(self, ctx).instrument(span).await }.boxed()
+        async move { Self::run(self, ctx, timer).instrument(span).await }.boxed()
     }
 
     /// Returns the name of the wrapped job.

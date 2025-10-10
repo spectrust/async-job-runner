@@ -13,6 +13,7 @@ cron.workspace = true
 futures.workspace = true
 lib_domain.workspace = true
 lib_log.workspace = true
+lib_metrics.workspace = true
 rand.workspace = true
 tokio.workspace = true
 strum.workspace = true
