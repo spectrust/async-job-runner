@@ -28,7 +28,7 @@ pub trait ToWrappedJob<Context, Meta, Error> {
 /// A wrapper doing that does the basic job loop and handles scheduling.
 pub trait WrappedJob<Context, Meta>: Send + Sync {
     /// Runs the job according to its schedule.
-    fn run(&mut self, ctx: Arc<Context>, timer: PersistentMetricTimer) -> BoxFuture<()>;
+    fn run(&mut self, ctx: Arc<Context>, timer: PersistentMetricTimer) -> BoxFuture<'_, ()>;
 
     /// Returns the name of the job.
     fn name(&self) -> &'static str;

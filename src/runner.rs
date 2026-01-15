@@ -204,7 +204,7 @@ where
     T: 'static,
 {
     /// Returns a boxed future that will run the job when polled.
-    fn run(&mut self, ctx: Arc<T::Context>, timer: PersistentMetricTimer) -> BoxFuture<()> {
+    fn run(&mut self, ctx: Arc<T::Context>, timer: PersistentMetricTimer) -> BoxFuture<'_, ()> {
         let span = self.span.clone();
         async move { Self::run(self, ctx, timer).instrument(span).await }.boxed()
     }

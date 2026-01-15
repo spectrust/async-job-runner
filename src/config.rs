@@ -24,20 +24,16 @@ pub enum ConfigError {
 }
 
 /// Error handling strategies for jobs.
-#[derive(Copy, Clone, Debug, EnumString, IntoStaticStr, AsRefStr)]
+#[derive(Copy, Clone, Debug, Default, EnumString, IntoStaticStr, AsRefStr)]
 #[strum(serialize_all = "snake_case")]
 pub enum ErrorHandling {
     /// Log the failure and try again at the next interval
+    #[default]
     LogAndContinue,
     /// Log the failure and do not attempt to run again at any future intervals
     LogAndCancel,
     /// Ignore the failure completely
     Ignore,
-}
-impl Default for ErrorHandling {
-    fn default() -> Self {
-        Self::LogAndContinue
-    }
 }
 impl ErrorHandling {
     /// Returns whether the job should emit a log event if it returns an error.
