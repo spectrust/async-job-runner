@@ -3,7 +3,7 @@
 //! A scheduler allows one of several scheduling input types and then provides
 //! a method to wait until the next scheduled slot.
 
-use rand::Rng;
+use rand::RngExt;
 use tracing::debug;
 
 use crate::config::SchedulingConfig;
