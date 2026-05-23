@@ -2,6 +2,10 @@
 name = "async-job-runner"
 version = "0.1.0"
 edition = "2024"
+license = "BSD-3-Clause"
+authors = ["Matthew Planchard <msplanchard@gmail.com>", "Jay Cunningham", "Rachel Kelmenson"]
+description = "Traits for defining arbitrary asynchronous background jobs, along with scheduling options and a job runner "
+homepage = "https://github.com/spectrust/async-job-runner"
 
 [dependencies]
 chrono = "0.4.44"
