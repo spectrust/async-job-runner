@@ -3,9 +3,8 @@
 use std::sync::Arc;
 
 use futures::{FutureExt, future::BoxFuture};
-use lib_log::LogError;
-use lib_metrics::{KeyValue, PersistentMetricTimer, TimerGeneratingMetric};
-use tracing::{Instrument, Level, error_span, info};
+use otel_metric_utils::{KeyValue, PersistentMetricTimer, TimerGeneratingMetric};
+use tracing::{Instrument, error_span, info};
 
 use crate::{
     StandardConfig,
@@ -170,11 +169,14 @@ where
                         // Log the error and then toss the result,
                         // since none of our error-handling strategies
                         // require the result to still exist.
-                        err.log_err_in_span(
-                            &self.span,
-                            Level::ERROR,
-                            &format!("lib_scheduling: error when running job: {}", self.name()),
-                        )
+                        err.inspect_err(|e| {
+                            tracing::error!(
+                                parent: &self.span,
+                                error = e.to_string(),
+                                "lib_scheduling: error when running job: {}",
+                                self.name(),
+                            )
+                        })
                         .ok();
                     }
                     match self.conf.error_handling {

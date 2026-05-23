@@ -1,25 +1,20 @@
 [package]
-name = "lib_scheduling"
+name = "async-job-runner"
 version = "0.1.0"
-edition.workspace = true
-publish.workspace = true
-
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+edition = "2024"
 
 [dependencies]
-anyhow.workspace = true
-chrono.workspace = true
-cron.workspace = true
-futures.workspace = true
-lib_domain.workspace = true
-lib_log.workspace = true
-lib_metrics.workspace = true
-rand.workspace = true
-tokio.workspace = true
-strum.workspace = true
-strum_macros.workspace = true
-thiserror.workspace = true
-tracing.workspace = true
+chrono = "0.4.44"
+cron = "0.16.0"
+futures = "0.3.32"
+otel-metric-utils = "0.0.1"
+rand = "0.10.1"
+strum = "0.28.0"
+strum_macros = "0.28.0"
+thiserror = "2.0.18"
+tokio = { version = "1.52.3", features = ["time", "rt"] }
+tracing = "0.1.44"
 
 [dev-dependencies]
-proptest.workspace = true
+proptest = "1.11.0"
+tokio = { version = "1.52.3", features = ["rt", "macros"] }

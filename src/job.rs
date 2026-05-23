@@ -3,7 +3,7 @@
 use std::{marker::PhantomData, str::FromStr, sync::Arc};
 
 use futures::future::BoxFuture;
-use lib_metrics::PersistentMetricTimer;
+use otel_metric_utils::PersistentMetricTimer;
 
 use crate::{
     config::{ConfigError, StandardConfig},
